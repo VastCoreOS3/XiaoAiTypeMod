@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * 取值由设置应用通过 [ConfigProvider] 下发：宿主进程第一次读取开关时向 Provider
  * 读一次，成功后缓存到进程结束；失败后 [RETRY_DELAY_MS] 内不再重试，避免高频 Hook
- * 反复发起跳进程调用。设置页的改动在输入法进程重启后生效。
+ * 反复发起跨进程调用。设置页的改动在输入法进程重启后生效。
  */
 object ConfigManager {
     const val PREFS_NAME = "settings"
@@ -74,7 +74,7 @@ object ConfigManager {
         if (runNow) listener()
     }
 
-    /** 宿主进程启动时读一次；之后重复调用不会重复跳进程。 */
+    /** 宿主进程启动时读一次；之后重复调用不会重复跨进程。 */
     fun syncFromProvider(context: Context) {
         val app = context.applicationContext ?: context
         attachedContext = app
@@ -98,7 +98,7 @@ object ConfigManager {
     private fun load(context: Context) {
         if (values != null) return
         if (SystemClock.elapsedRealtime() < retryAfter) return
-        // 只有一个线程真正跳进程；其余线程立刻用默认值返回，不阻塞宿主 Hook。
+        // 只有一个线程真正跨进程；其余线程立刻用默认值返回，不阻塞宿主 Hook。
         if (!syncing.compareAndSet(false, true)) return
         retryAfter = SystemClock.elapsedRealtime() + RETRY_DELAY_MS
         try {
