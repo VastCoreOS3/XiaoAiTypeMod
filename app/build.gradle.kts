@@ -17,8 +17,8 @@ android {
         applicationId = "io.mo.xatype"
         minSdk = 26
         targetSdk = 34
-        versionCode = 332
-        versionName = "2.3.3.6"
+        versionCode = 333
+        versionName = "2.3.4"
         // DexKit ships a native library for several ABIs; only the 64-bit ARM slice is
         // kept, because the HyperOS host process that loads this module is arm64 and the
         // other slices would only add dead weight to the APK.

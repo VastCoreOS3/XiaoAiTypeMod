@@ -6,7 +6,6 @@ import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 import io.mo.xatype.compat.HostSymbols
 import io.mo.xatype.compat.TargetCompatibility
-import io.mo.xatype.config.ConfigManager
 import io.mo.xatype.hooks.AiAbilityUnlockHook
 import io.mo.xatype.hooks.AiSafetyHook
 import io.mo.xatype.hooks.CloudBlacklistHook
@@ -26,6 +25,9 @@ import java.io.File
  *  - VoiceModerationHook   解除语音转写审查
  *  - CloudBlacklistHook    拦截云端黑名单下发
  *  - TelemetryBlockHook    拦截小米遥测与埋点
+ *
+ * 六项功能全部默认开启、不可关闭：模块没有设置界面、没有桥接 Provider、也没有任何
+ * 偏好存储，安装即生效，不需要任何交互。
  *
  * 剪贴板、键盘、外观、词库等相关 Hook 不再装载。
  */
@@ -81,16 +83,7 @@ class XiaoAiTypeModule : XposedModule() {
     }
 
     private fun install(loaded: LoadedPackage) {
-        ConfigManager.init(this)
-        val app = XposedUtils.currentApplication()
-        if (app != null) {
-            try {
-                ConfigManager.syncFromProvider(app)
-            } catch (t: Throwable) {
-                XposedUtils.logError(this, "Initial settings sync failed", t)
-            }
-        }
-
+        // 六项功能恒为开启，不再有设置同步：ConfigManager 直接返回开启状态。
         val classLoader = loaded.loader
         XposedUtils.log(this, "=========================================")
         XposedUtils.log(this, "XiaoAiTypeUnblock initialized on libxposed API 102")

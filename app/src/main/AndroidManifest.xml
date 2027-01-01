@@ -4,44 +4,16 @@
     <!-- API 102 modules carry their metadata in META-INF/xposed (module.prop,
          scope.list); the legacy xposed* meta-data would only be a second copy.
          The loader takes the module name from android:label and the description
-         from android:description. -->
+         from android:description.
+
+         The module has no UI, no settings screen and no bridge provider: every
+         feature is always on, so there is nothing to configure and nothing to
+         open from the module manager. -->
     <application
         android:allowBackup="false"
         android:description="@string/module_description"
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
-        android:theme="@style/Theme.XiaoAiTypeUnblock">
-
-        <activity
-            android:name=".ui.MainActivity"
-            android:exported="true"
-            android:label="@string/app_name">
-            <!-- LSPosed manager opens module settings through this category,
-                 so the screen stays reachable with the launcher icon hidden. -->
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />
-            </intent-filter>
-        </activity>
-
-        <!-- The launcher icon. -->
-        <activity-alias
-            android:name=".ui.LauncherAlias"
-            android:enabled="true"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:targetActivity=".ui.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
-        <provider
-            android:name=".provider.ConfigProvider"
-            android:authorities="${applicationId}.configprovider"
-            android:exported="true" />
-
-    </application>
+        android:theme="@style/Theme.XiaoAiTypeUnblock" />
 
 </manifest>
