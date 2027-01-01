@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="background_light">#090A0C</color>
-    <color name="surface_light">#1B1E25</color>
-    <color name="card_stroke">#2E3440</color>
-    <color name="text_primary">#E8ECF3</color>
-    <color name="text_secondary">#A4ADBD</color>
-</resources>
