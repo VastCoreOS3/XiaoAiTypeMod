@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Platform theme only: the settings screen uses plain Activity and platform widgets,
+         and every colour comes from res/values/colors.xml, so nothing here needs AppCompat. -->
+    <style name="Platform.Theme.XiaoAiTypeUnblock" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.XiaoAiTypeUnblock" parent="Platform.Theme.XiaoAiTypeUnblock">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+</resources>

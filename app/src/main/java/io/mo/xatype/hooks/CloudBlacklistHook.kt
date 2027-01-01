@@ -1,0 +1,90 @@
+package io.mo.xatype.hooks
+
+import io.github.libxposed.api.XposedInterface
+import io.mo.xatype.compat.HostSymbols
+import io.mo.xatype.config.ConfigManager
+import io.mo.xatype.util.XposedUtils
+import java.lang.reflect.Method
+
+object CloudBlacklistHook {
+
+    fun install(module: XposedInterface, classLoader: ClassLoader) {
+        // 1. The engine delegate's onPyCloudAttachUpdate. Its class is renamed between
+        //    builds (smartengine.c1 up to 0.2.1053, d1 in 0.2.1246).
+        val methodAttach = HostSymbols.method(HostSymbols.CLOUD_BLACKLIST) ?: legacyAttachMethod(classLoader)
+        if (methodAttach != null) {
+            val label = "${methodAttach.declaringClass.name}.onPyCloudAttachUpdate"
+            try {
+                module.hook(methodAttach).intercept { chain ->
+                    if (!ConfigManager.isCloudBlacklistEnabled()) return@intercept chain.proceed()
+                    // Replace the assumed blacklist string and version with empty strings.
+                    chain.proceed(arrayOf(chain.getArg(0), "", "", chain.getArg(3), chain.getArg(4)))
+                }
+                XposedUtils.log(module, "[Cloud Blacklist] Hooked $label()")
+            } catch (t: Throwable) {
+                HostSymbols.markUnavailable(HostSymbols.CLOUD_BLACKLIST, t)
+                XposedUtils.logError(module, "Failed to hook $label", t)
+            }
+        } else {
+            XposedUtils.logWarn(module, "[Cloud Blacklist] onPyCloudAttachUpdate implementation not found")
+        }
+
+        // 2. Hook com.iflytek.inputmethod.smart.api.entity.PinyinCloudAttachResult
+        val attachResultClass = XposedUtils.findClass("com.iflytek.inputmethod.smart.api.entity.PinyinCloudAttachResult", classLoader)
+        if (attachResultClass != null) {
+            // Hook getBlackListStr() -> return ""
+            val methodGet = XposedUtils.findMethodExact(attachResultClass, "getBlackListStr")
+            if (methodGet != null) {
+                try {
+                    module.hook(methodGet).intercept { chain ->
+                        if (!ConfigManager.isCloudBlacklistEnabled()) {
+                            chain.proceed()
+                        } else {
+                            "" // Always return empty blacklist
+                        }
+                    }
+                    XposedUtils.log(module, "[Cloud Blacklist] Hooked PinyinCloudAttachResult.getBlackListStr() -> return empty")
+                } catch (t: Throwable) {
+                    XposedUtils.logError(module, "Failed to hook PinyinCloudAttachResult.getBlackListStr", t)
+                }
+            }
+
+            // Hook setBlackListStr(String) -> set ""
+            val methodSet = XposedUtils.findMethodExact(attachResultClass, "setBlackListStr", String::class.java)
+            if (methodSet != null) {
+                try {
+                    module.hook(methodSet).intercept { chain ->
+                        if (!ConfigManager.isCloudBlacklistEnabled()) {
+                            chain.proceed()
+                        } else {
+                            chain.proceed(arrayOf(""))
+                        }
+                    }
+                    XposedUtils.log(module, "[Cloud Blacklist] Hooked PinyinCloudAttachResult.setBlackListStr(String)")
+                } catch (t: Throwable) {
+                    XposedUtils.logError(module, "Failed to hook PinyinCloudAttachResult.setBlackListStr", t)
+                }
+            }
+        }
+    }
+
+    /**
+     * Class names verified per host build (`c1` up to 0.2.1053, `d1` in 0.2.1246); used only when
+     * the fingerprint is unavailable.
+     */
+    private fun legacyAttachMethod(classLoader: ClassLoader): Method? =
+        listOf("c1", "d1").firstNotNullOfOrNull { simpleName ->
+            XposedUtils.findClass("com.iflytek.inputmethod.smartengine.$simpleName", classLoader)
+                ?.let { clazz ->
+                    XposedUtils.findMethodExact(
+                        clazz,
+                        "onPyCloudAttachUpdate",
+                        Integer.TYPE,
+                        String::class.java,
+                        String::class.java,
+                        String::class.java,
+                        String::class.java
+                    )
+                }
+        }
+}
