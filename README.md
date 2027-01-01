@@ -2,9 +2,7 @@
 
 基于 **libxposed (API 102)** 的 Xposed 模块，仅保留超级小爱输入法的**净化 / 机型解锁**功能，原仓库中的键盘、外观、词库、剪贴板、手写、符号面板、主题商店与在线词库等功能及其源码均已移除。
 
-**六项功能全部默认开启、恒定开启，模块没有任何界面**：没有设置页、没有开关、没有桥接 Provider、也不保存任何偏好。安装并在管理器里勾选作用域后即刻生效，不需要任何设置或交互。
-
-## 功能
+## 保留的功能
 
 ### 内容与隐私净化
 - **解除 AI 表达拦截**：放行 AI 响应中的 `safety_blocked` 等表达拦截判定。
@@ -15,6 +13,10 @@
 ### 系统与机型解锁
 - **解除澎湃 OS 4+ 限制**：绕过系统属性与版本校验，在低版本/第三方 ROM 上正常使用 AI 服务。
 - **解除 AI 功能机型限制**：放开端侧 AI 能力的机型与服务校验。
+
+各开关默认关闭，在模块设置页逐项开启；设置通过桥接 Provider 下发到被 Hook 的宿主进程。
+
+宿主进程每个进程只读一次设置，**改完开关需要重启输入法进程（或重启手机）才生效**。
 
 ## 作用范围
 
@@ -33,15 +35,14 @@
 ## 源码结构
 
 ```
-app/src/main/
-├── AndroidManifest.xml      # 只有模块元信息，无 Activity、无 Provider
-├── resources/META-INF/xposed/  # module.prop、scope.list、java_init.list
-└── java/io/mo/xatype/
-    ├── XiaoAiTypeModule.kt  # 模块入口，装载下列六项 Hook
-    ├── hooks/               # 六项净化 Hook
-    ├── compat/              # 宿主符号 / 指纹匹配基础设施
-    ├── config/              # 开关常量：全部恒为开启
-    └── util/                # Hook 生命周期与日志工具
+app/src/main/java/io/mo/xatype/
+├── XiaoAiTypeModule.kt      # 模块入口，装载下列六项 Hook
+├── hooks/                   # 六项净化 Hook
+├── compat/                  # 宿主符号 / 指纹匹配基础设施
+├── config/                  # 净化开关配置（由设置页经 Provider 下发）
+├── provider/                # 设置桥接 Provider 与调用方校验
+├── util/                    # Hook 生命周期与日志工具
+└── ui/                      # 净化设置单页
 ```
 
 ## 构建
